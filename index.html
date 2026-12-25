@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azzura Lampung: type Lampung script</title>
+<style>
+@font-face{font-family:"Azzura Lampung";src:url(fonts/AzzuraLampung-Regular.woff2) format("woff2")}
+:root{color-scheme:light dark;--ink:#1c1a17;--paper:#faf7f1;--line:#cfc6b6;--accent:#8a2b12}
+@media(prefers-color-scheme:dark){:root{--ink:#efe9de;--paper:#191714;--line:#4a443b;--accent:#f0936f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:56rem;margin:auto;padding:2rem 1rem}
+h1{font-size:1.4rem;margin:0}
+label{display:block;margin:1.5rem 0 .4rem}
+.lam{font-family:"Azzura Lampung",sans-serif}
+input,#out{width:100%;border:1px solid var(--line);border-radius:6px;padding:.7rem;background:transparent;color:inherit;font:1.1rem system-ui,"Azzura Lampung",sans-serif}
+#out{display:block;font:3rem/1.4 "Azzura Lampung",sans-serif;min-height:5.4rem;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#copy{margin-top:.7rem;padding:.5rem 1rem}
+#keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.5rem;margin-top:2rem}
+#keys button{padding:.3rem}
+#keys .lam{display:block;font-size:2rem;line-height:1.5}
+</style>
+<main>
+<h1>Azzura Lampung</h1>
+<label for="in">Type in Latin letters. Write ê for the vowel in "sêsat", and e for the one in "sate".</label>
+<input id="in" value="tabik pun" autocomplete="off" spellcheck="false">
+<label for="out">Lampung script</label>
+<output id="out" class="lam" for="in"></output>
+<button id="copy">Copy</button> <span id="done" role="status"></span>
+<div id="keys"></div>
+</main>
+<script>
+const NAMES = "ka ga nga pa ba ma ta da na ca ja nya ya a la ra sa wa ha gha -i -u -e -o -ê -ai -au -r -ng -n -h nengen . , ! ? start".split(" ");
+const CODE = Object.fromEntries(NAMES.map((n, i) => [n, String.fromCharCode(0xEF80 + i)]));
+const SAME = [["kh", "h"], ["sy", "s"], ["x", "ks"], ["f", "p"], ["v", "p"], ["z", "s"], ["q", "k"], ["é", "e"], ["ě", "ê"]];
+
+function word(w) {
+  for (const [a, b] of SAME) w = w.replaceAll(a, b);
+  let out = "", rest = w, afterVowel = false;
+  while (rest) {
+    let m;
+    // A final r, ng, n or h is a sign on the syllable before it.
+    if (afterVowel && (m = rest.match(/^(ng|n(?!y)|r|h)(?![aiueoê])/))) { out += CODE["-" + m[1]]; afterVowel = false; }
+    else if (m = rest.match(/^(ng|ny|gh|[kgpbmtdncjylrswh])?(ai$|au$|[aiueoê])/)) {
+      out += CODE[(m[1] || "") + "a"] + (m[2] === "a" ? "" : CODE["-" + m[2]]);
+      afterVowel = !/^(ai|au)$/.test(m[2]);
+    }
+    else if (m = rest.match(/^(ng|ny|gh|[kgpbmtdncjylrswh])/)) { out += CODE[m[1] + "a"] + CODE.nengen; afterVowel = false; }
+    else { m = [rest[0]]; out += rest[0]; afterVowel = false; }
+    rest = rest.slice(m[0].length);
+  }
+  return out;
+}
+const lampung = s => s.normalize("NFC").toLowerCase().replace(/[a-zêéě]+/g, word).replace(/[.,!?]/g, c => CODE[c]);
+
+const $ = id => document.getElementById(id);
+const show = () => { $("out").value = lampung($("in").value); $("done").textContent = ""; };
+$("in").addEventListener("input", show);
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").value); $("done").textContent = "Copied. The font must be installed where you paste it."; }
+  catch { $("done").textContent = "Could not copy. Select the text above instead."; }
+};
+for (const n of NAMES) {
+  const b = document.createElement("button"), g = document.createElement("span");
+  g.className = "lam"; g.textContent = (/^-/.test(n) || n === "nengen" ? CODE.ka : "") + CODE[n];
+  b.append(g, n); b.title = "Add " + n;
+  b.onclick = () => { $("in").value += CODE[n]; show(); };
+  $("keys").append(b);
+}
+show();
+</script>
+</html>
