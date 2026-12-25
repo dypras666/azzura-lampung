@@ -22,6 +22,8 @@ Unicode does not have the Lampung script yet. A proposal is under review ([L2/26
 
 The order follows [L2/16-073](https://unicode.org/L2/L2016/16073-lampung.pdf). When Unicode assigns code points, the font will get them too, and the private ones will keep working.
 
+The current proposal has 19 letters. It leaves out some characters that schools teach since the reform of 1985 and that this font has: gha, the vowel signs e and o, the comma, the exclamation mark and the question mark. If it is accepted as it is, those will stay private.
+
 | Code points | Characters |
 |---|---|
 | U+EF80–EF93 | ka ga nga pa ba ma ta da na ca ja nya ya a la ra sa wa ha gha |
